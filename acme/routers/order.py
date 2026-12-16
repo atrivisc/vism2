@@ -30,6 +30,7 @@ class OrderRouter:
 
         self.router = APIRouter()
         self.router.post("/new-order")(self.new_order)
+        self.router.post("/profile/{profile_name}/new-order")(self.new_order)
         self.router.post("/orders/{account_kid}")(self.account_orders)
         self.router.post("/order/{order_id}")(self.order)
         self.router.post("/order/{order_id}/finalize")(self.order_finalize)
@@ -256,11 +257,11 @@ class OrderRouter:
 
         return request.client.host
 
-    async def new_order(self, request: AcmeRequest):
+    async def new_order(self, request: AcmeRequest, profile_name: str | None = None):
         """Create a new order."""
         acme_logger.info("Received request to create new order.")
         profile = self.controller.config.get_profile_by_name(
-            request.state.jws_envelope.payload.profile
+            request.state.jws_envelope.payload.profile or profile_name
         )
 
         errors = []
@@ -332,6 +333,7 @@ class OrderRouter:
         """Build JSON response for order endpoints."""
         response: dict[str, Any] = {
             "status": order.status,
+            "profile": order.profile_name,
             "expires": order.expires.isoformat(),
             "notBefore": order.not_before,
             "notAfter": order.not_after,

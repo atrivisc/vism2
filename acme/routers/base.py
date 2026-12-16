@@ -15,6 +15,7 @@ class BaseRouter:
         self.controller = controller
         self.router = APIRouter()
         self.router.get("/directory")(self.directory)
+        self.router.get("/profile/{profile_name}/directory")(self.directory)
         self.router.head("/new-nonce")(self._new_nonce)
         self.router.get("/new-nonce")(self._new_nonce)
         self.router.get("/health")(self.health)
@@ -43,18 +44,20 @@ class BaseRouter:
             }
         )
 
-    async def directory(self, request: AcmeRequest):
+    async def directory(self, request: AcmeRequest, profile_name: str | None = None):
         """Return the ACME directory with service endpoints and metadata."""
+        default = self.controller.config.get_profile_by_name(profile_name)
+        new_order = f"/profile/{default.name}/new-order" if profile_name else "/new-order"
         dir_obj = {
             "newNonce": absolute_url(request, "/new-nonce"),
             "newAccount": absolute_url(request, "/new-account"),
-            "newOrder": absolute_url(request, "/new-order"),
+            "newOrder": absolute_url(request, new_order),
             "revokeCert": absolute_url(request, "/revoke-cert"),
             "keyChange": None,
             "meta": {
                 "termsOfService": "TODO",
                 "caaIdentities": ["rik.sise"],
-                "profiles": {profile.name: f"Days: {profile.days} | CA: {profile.ca} | Is Default: {profile.default}" for profile in self.controller.config.profiles}
+                "profiles": {profile.name: f"Days: {profile.days} | CA: {profile.ca} | Is Default: {profile.name == default.name}" for profile in self.controller.config.profiles if profile.enabled}
             }
         }
         return JSONResponse(dir_obj)

@@ -146,7 +146,7 @@ class VismACMEController(Controller):
             jwk_or_kid_paths=[r"/revoke-cert(.*?)"],
             jwk_paths=[r"/new-account/?"],
             kid_paths=[
-                r"/account(.*?)", r"/new-order/?", r"/authz(.*?)", r"/order(.*?)",
+                r"/account(.*?)", r"/new-order/?", r"/profile/[^/]+/new-order/?", r"/authz(.*?)", r"/order(.*?)",
                 r"/revoke-cert(.*?)", r"/orders(.*?)", r"/challenge(.*?)", r"/key-change(.*?)",
                 r"/order/(.*?)/finalize", r"/order/(.*?)/certificate"
             ],
