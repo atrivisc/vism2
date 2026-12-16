@@ -46,8 +46,12 @@ class BaseRouter:
 
     async def directory(self, request: AcmeRequest, profile_name: str | None = None):
         """Return the ACME directory with service endpoints and metadata."""
-        default = self.controller.config.get_profile_by_name(profile_name)
-        new_order = f"/profile/{default.name}/new-order" if profile_name else "/new-order"
+        if profile_name:
+            default = self.controller.config.get_profile_by_name(profile_name)
+            new_order = f"/profile/{default.name}/new-order"
+        else:
+            new_order = "/new-order"
+
         dir_obj = {
             "newNonce": absolute_url(request, "/new-nonce"),
             "newAccount": absolute_url(request, "/new-account"),
