@@ -1,5 +1,4 @@
 import hashlib
-import time
 from datetime import datetime, timezone, timedelta
 
 from cryptography import x509

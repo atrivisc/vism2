@@ -121,4 +121,6 @@ class ChallengeEntity(Base):
         }
         if request:
             data["url"] = absolute_url(request, f"/challenge/{self.id}")
+        if self.status == ChallengeStatus.INVALID and self.authz.error:
+            data["error"] = self.authz.error.to_problem_dict()
         return data

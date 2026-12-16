@@ -73,6 +73,8 @@ class AuthzRouter:
             validator = Http01Validator(self.controller, challenge_entity, self.controller.config.http01)
             background_tasks.add_task(validator.validate)
 
+        authz_url = absolute_url(request, f"/authz/{challenge_entity.authz.id}")
+
         return JSONResponse(
             status_code=200,
             content={
@@ -84,7 +86,8 @@ class AuthzRouter:
             headers={
                 "Content-Type": "application/json",
                 "Replay-Nonce": self.controller.database.new_nonce(request.state.account).nonce,
-                "Retry-After": self.controller.config.retry_after_seconds
+                "Retry-After": self.controller.config.retry_after_seconds,
+                "Link": f'<{authz_url}>;rel="up"',
             }
         )
 
@@ -155,12 +158,7 @@ class AuthzRouter:
         }
 
         if authz_entity.error:
-            response_code = 400
-            response["error"] = {
-                "type": f"urn:ietf:params:acme:error:{authz_entity.error.type}",
-                "title": authz_entity.error.title,
-                "detail": authz_entity.error.detail,
-            }
+            response["error"] = authz_entity.error.to_problem_dict()
 
         return JSONResponse(
             status_code=response_code,

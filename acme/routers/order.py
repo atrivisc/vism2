@@ -67,6 +67,7 @@ class OrderRouter:
             content=true_chain,
             headers={
                 "Content-Type": "application/pem-certificate-chain",
+                "Replay-Nonce": self.controller.database.new_nonce(request.state.account).nonce,
             },
             status_code=200,
             media_type="application/pem-certificate-chain",
@@ -172,15 +173,8 @@ class OrderRouter:
                 status_code=403
             )
 
-        if order.status == OrderStatus.VALID:
+        if order.status in [OrderStatus.VALID, OrderStatus.INVALID]:
             return order
-
-        if order.status == OrderStatus.INVALID:
-            raise ACMEProblemResponse(
-                error_type="orderNotReady",
-                title="Order is invalid.",
-                status_code=403
-            )
 
         # Check if the order has expired
         order_expired = datetime.now(tz=timezone.utc) > order.expires
@@ -362,12 +356,7 @@ class OrderRouter:
         }
 
         if order.status == OrderStatus.INVALID and order.error:
-            status_code = 400
-            response["error"] = {
-                "type": f"urn:ietf:params:acme:error:{order.error.type}",
-                "title": order.error.title,
-                "detail": order.error.detail,
-            }
+            response["error"] = order.error.to_problem_dict()
 
         headers = {
             "Content-Type": "application/json",

@@ -41,10 +41,11 @@ class AccountRouter:
                 title="No fields provided in request body."
             )
 
-        if request.state.jws_envelope.payload.contact:
+        # An empty list is a request to remove all contacts
+        if request.state.jws_envelope.payload.contact is not None:
             request.state.account.contact = ','.join(
                 request.state.jws_envelope.payload.contact
-            )
+            ) or None
 
         if request.state.jws_envelope.payload.status:
             request.state.account.status = (
@@ -71,7 +72,7 @@ class AccountRouter:
             headers={
                 "Content-Type": "application/json",
                 "Location": location,
-                "Replay-Nonce": self.controller.database.new_nonce(request.state.account).nonce,
+                "Replay-Nonce": self.controller.database.new_nonce(account).nonce,
             },
         )
 

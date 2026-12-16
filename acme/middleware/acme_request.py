@@ -7,7 +7,7 @@ from abc import ABCMeta
 from datetime import datetime
 from typing import Optional, Callable, Self
 from jwcrypto.jwk import JWK
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic.dataclasses import dataclass
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response, JSONResponse
@@ -112,7 +112,7 @@ class AcmeProtectedPayload:  # pylint: disable=too-many-instance-attributes
     identifiers: Optional[list[AcmeIdentifier]] = None
     csr: Optional[str] = None
     profile: Optional[str] = None
-    only_return_existing: Optional[bool] = None
+    only_return_existing: Optional[bool] = Field(default=None, alias="onlyReturnExisting")
     contact: Optional[list] = None
     status: Optional[str] = None
     not_before: Optional[str] = None
@@ -200,7 +200,7 @@ class AcmeProtectedPayload:  # pylint: disable=too-many-instance-attributes
         return bool(self.identifiers) or \
             bool(self.csr) or \
             bool(self.profile) or \
-            bool(self.contact) or \
+            self.contact is not None or \
             bool(self.status) or \
             bool(self.only_return_existing) or \
             bool(self.not_before) or \

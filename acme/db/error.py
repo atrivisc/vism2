@@ -21,3 +21,11 @@ class ErrorEntity(Base):
             "title": self.title,
             "detail": self.detail,
         }
+
+    def to_problem_dict(self):
+        """Convert error entity to an ACME problem document."""
+        return {
+            "type": f"urn:ietf:params:acme:error:{self.type}",
+            "title": self.title,
+            "detail": self.detail,
+        }
