@@ -4,7 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 import hashlib
 import pytest
-from cryptography.hazmat.primitives import serialization
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pyasn1.codec.der.decoder import decode as der_decoder
 from pyasn1.codec.der.encoder import encode as der_encoder
@@ -534,6 +535,18 @@ class TestRequestedExtensionsCarryover:
         oids = _all_ext_oids(tbs)
         assert oids.count(OID_AUTHORITY_INFO_ACCESS) == 1
         assert oids.count(OID_CRL_DISTRIBUTION_POINTS) == 1
+
+    @pytest.mark.parametrize("common_name, critical", [(None, True), ("leaf.example.com", False)])
+    def test_san_is_critical_only_when_subject_is_empty(self, issuer_cert, subject_key, common_name, critical):
+        subject = [x509.NameAttribute(x509.NameOID.COMMON_NAME, common_name)] if common_name else []
+        csr_der = x509.CertificateSigningRequestBuilder(x509.Name(subject)).add_extension(
+            x509.SubjectAlternativeName([x509.DNSName("leaf.example.com")]), critical=False
+        ).sign(subject_key, hashes.SHA256()).public_bytes(serialization.Encoding.DER)
+        csr = der_decoder(csr_der, asn1Spec=rfc2986.CertificationRequest())[0]
+
+        san = _get_ext(_build(issuer_cert, csr), x509.OID_SUBJECT_ALTERNATIVE_NAME.dotted_string)
+
+        assert bool(san["critical"]) is critical
 
 class TestLeafCrlDistributionPoints:
 

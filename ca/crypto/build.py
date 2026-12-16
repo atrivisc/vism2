@@ -141,6 +141,9 @@ def build_tbs_certificate(
         for ext_oct in requested_extensions:
             for ext in der_decoder(ext_oct, asn1Spec=rfc5280.Extensions())[0]:
                 csr_requested_extension_oids.append(str(ext['extnID']))
+                # RFC 5280 section 4.2.1.6, SAN must be critical when the subject is empty (e.g. certbot CSRs)
+                if str(ext['extnID']) == ExtensionOID.SUBJECT_ALTERNATIVE_NAME.dotted_string and not len(csr_info["subject"]["rdnSequence"]):
+                    ext['critical'] = True
                 crt_extensions.append(ext)
 
     # Attach crldp from issuer when present and not requested with CSR
