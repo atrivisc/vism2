@@ -299,24 +299,21 @@ class AcmeAccountMiddleware(BaseHTTPMiddleware): # pylint: disable=too-few-publi
                 if re.match(path, request.url.path) and not jws_envelope.headers.jwk and not jws_envelope.headers.kid:
                     raise ACMEProblemResponse(
                         error_type="malformed",
-                        title=f"{request.url.path} requests must contain a jwk or kid key.",
-                        detail=f"{request.url.path} requests must contain a jwk or kid key."
+                        title=f"{request.url.path} requests must contain a jwk or kid key."
                     )
 
         for path in self.jwk_paths:
             if re.match(path, request.url.path) and not jws_envelope.headers.jwk:
                 raise ACMEProblemResponse(
                     error_type="malformed",
-                    title=f"{request.url.path} requests must contain a jwk key.",
-                    detail=f"{request.url.path} requests must contain a jwk key.",
+                    title=f"{request.url.path} requests must contain a jwk key."
                 )
 
         for path in self.kid_paths:
             if re.match(path, request.url.path) and not jws_envelope.headers.kid:
                 raise ACMEProblemResponse(
                     error_type="malformed",
-                    title=f"{request.url.path} requests must contain a kid.",
-                    detail=f"{request.url.path} requests must contain a kid."
+                    title=f"{request.url.path} requests must contain a kid."
                 )
 
 
@@ -345,8 +342,7 @@ class AcmeAccountMiddleware(BaseHTTPMiddleware): # pylint: disable=too-few-publi
         else:
             raise ACMEProblemResponse(
                 error_type="malformed",
-                title="Must provide either kid or jwk.",
-                detail="Must provide either kid or jwk."
+                title="Must provide either kid or jwk."
             )
 
         if account and account.status != "valid":

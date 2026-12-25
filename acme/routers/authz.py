@@ -36,8 +36,7 @@ class AuthzRouter:
         if not challenge_entity:
             raise ACMEProblemResponse(
                 error_type="malformed",
-                title="Invalid challenge ID.",
-                detail="Invalid challenge ID."
+                title="Invalid challenge ID."
             )
 
         if (challenge_entity.authz.order.account.id !=
@@ -98,8 +97,7 @@ class AuthzRouter:
         if not authz_entity:
             raise ACMEProblemResponse(
                 error_type="malformed",
-                title="Invalid authz ID.",
-                detail="Invalid authz ID.",
+                title="Invalid authz ID."
             )
 
         if authz_entity.order.account.id != request.state.account.id:
