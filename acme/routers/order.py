@@ -98,6 +98,7 @@ class OrderRouter:
             raise ACMEProblemResponse(
                 error_type="malformed",
                 title="CSR is required for finalization.",
+                detail="CSR is required for finalization.",
                 status_code=400
             )
 
@@ -164,6 +165,7 @@ class OrderRouter:
             raise ACMEProblemResponse(
                 error_type="malformed",
                 title="Invalid order ID.",
+                detail="Invalid order ID.",
                 status_code=404
             )
 
@@ -277,6 +279,7 @@ class OrderRouter:
             raise ACMEProblemResponse(
                 error_type="malformed",
                 title="One or more identifiers are invalid.",
+                detail="One or more identifiers are invalid.",
                 subproblems=errors
             )
 

@@ -83,7 +83,8 @@ class AcmeJWSEnvelope:
         if self.headers.kid and self.headers.jwk:
             raise ACMEProblemResponse(
                 error_type="malformed",
-                title="Client can not provide both kid and jwk."
+                title="Client can not provide both kid and jwk.",
+                detail="Client can not provide both kid and jwk.",
             )
 
         if not self.headers.jwk:

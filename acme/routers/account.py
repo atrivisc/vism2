@@ -38,7 +38,8 @@ class AccountRouter:
         if not request.state.jws_envelope.payload:
             raise ACMEProblemResponse(
                 error_type="malformed",
-                title="No fields provided in request body."
+                title="No fields provided in request body.",
+                detail="No fields provided in request body.",
             )
 
         # An empty list is a request to remove all contacts
